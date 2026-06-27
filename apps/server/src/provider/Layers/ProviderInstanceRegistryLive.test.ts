@@ -95,6 +95,8 @@ const makeOpenCodeConfig = (overrides: Partial<OpenCodeSettings>): OpenCodeSetti
   serverUrl: "",
   serverPassword: "",
   customModels: [],
+  enableOllama: false,
+  ollamaBaseUrl: "",
   ...overrides,
 });
 

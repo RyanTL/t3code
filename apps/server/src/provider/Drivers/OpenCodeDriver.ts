@@ -34,6 +34,7 @@ import {
 import { ProviderEventLoggers } from "../Layers/ProviderEventLoggers.ts";
 import { makeManagedServerProvider } from "../makeManagedServerProvider.ts";
 import { OpenCodeRuntime } from "../opencodeRuntime.ts";
+import { resolveOpenCodeConfigContent } from "../openCodeLocalProvider.ts";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
@@ -136,16 +137,29 @@ export const OpenCodeDriver: ProviderDriver<OpenCodeSettings, OpenCodeDriverEnv>
         env: processEnv,
       });
 
+      // Resolve local-model (Ollama) injection once per instance. Best-effort:
+      // a stopped Ollama degrades to the empty config. The instance is rebuilt
+      // when its config changes, so this stays in sync with settings edits.
+      const configContent = yield* resolveOpenCodeConfigContent(effectiveConfig).pipe(
+        Effect.provideService(HttpClient.HttpClient, httpClient),
+      );
+
       const adapter = yield* makeOpenCodeAdapter(effectiveConfig, {
         instanceId,
         environment: processEnv,
+        configContent,
         ...(eventLoggers.native ? { nativeEventLogger: eventLoggers.native } : {}),
       });
-      const textGeneration = yield* makeOpenCodeTextGeneration(effectiveConfig, processEnv);
+      const textGeneration = yield* makeOpenCodeTextGeneration(
+        effectiveConfig,
+        processEnv,
+        configContent,
+      );
 
       const checkProvider = checkOpenCodeProviderStatus(
         effectiveConfig,
         serverConfig.cwd,
+        configContent,
         processEnv,
       ).pipe(Effect.map(stampIdentity), Effect.provideService(OpenCodeRuntime, openCodeRuntime));
 

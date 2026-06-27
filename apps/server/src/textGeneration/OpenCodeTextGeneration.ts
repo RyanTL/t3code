@@ -31,6 +31,7 @@ import {
   sanitizeThreadTitle,
 } from "./TextGenerationUtils.ts";
 import * as OpenCodeRuntime from "../provider/opencodeRuntime.ts";
+import { OPENCODE_EMPTY_CONFIG_CONTENT } from "../provider/openCodeLocalProvider.ts";
 
 const OPENCODE_TEXT_GENERATION_IDLE_TTL = "30 seconds";
 
@@ -192,6 +193,7 @@ interface SharedOpenCodeTextGenerationServerState {
 export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration")(function* (
   openCodeSettings: OpenCodeSettings,
   environment?: NodeJS.ProcessEnv,
+  configContent: string = OPENCODE_EMPTY_CONFIG_CONTENT,
 ) {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const openCodeRuntime = yield* OpenCodeRuntime.OpenCodeRuntime;
@@ -249,6 +251,7 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
 
   const acquireSharedServer = (input: {
     readonly binaryPath: string;
+    readonly configContent: string;
     readonly operation:
       | "generateCommitMessage"
       | "generatePrContent"
@@ -302,6 +305,7 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
                   .startOpenCodeServerProcess({
                     binaryPath: input.binaryPath,
                     environment: resolvedEnvironment,
+                    configContent: input.configContent,
                   })
                   .pipe(
                     Effect.provideService(Scope.Scope, serverScope),
@@ -502,6 +506,7 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
         : yield* Effect.acquireUseRelease(
             acquireSharedServer({
               binaryPath: openCodeSettings.binaryPath,
+              configContent,
               operation: input.operation,
             }),
             runAgainstServer,

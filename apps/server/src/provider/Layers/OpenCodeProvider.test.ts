@@ -15,6 +15,7 @@ import {
   type OpenCodeRuntimeShape,
 } from "../opencodeRuntime.ts";
 import { checkOpenCodeProviderStatus } from "./OpenCodeProvider.ts";
+import { OPENCODE_EMPTY_CONFIG_CONTENT } from "../openCodeLocalProvider.ts";
 import type { OpenCodeInventory } from "../opencodeRuntime.ts";
 const decodeOpenCodeSettings = Schema.decodeSync(OpenCodeSettings);
 
@@ -120,7 +121,11 @@ it.layer(testLayer)("checkOpenCodeProviderStatus", (it) => {
   it.effect("shows a codex-style missing binary message", () =>
     Effect.gen(function* () {
       runtimeMock.state.runVersionError = new Error("spawn opencode ENOENT");
-      const snapshot = yield* checkOpenCodeProviderStatus(makeOpenCodeSettings(), process.cwd());
+      const snapshot = yield* checkOpenCodeProviderStatus(
+        makeOpenCodeSettings(),
+        process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
+      );
 
       NodeAssert.equal(snapshot.status, "error");
       NodeAssert.equal(snapshot.installed, false);
@@ -134,7 +139,11 @@ it.layer(testLayer)("checkOpenCodeProviderStatus", (it) => {
   it.effect("hides generic Effect.tryPromise text for local CLI probe failures", () =>
     Effect.gen(function* () {
       runtimeMock.state.runVersionError = new Error("An error occurred in Effect.tryPromise");
-      const snapshot = yield* checkOpenCodeProviderStatus(makeOpenCodeSettings(), process.cwd());
+      const snapshot = yield* checkOpenCodeProviderStatus(
+        makeOpenCodeSettings(),
+        process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
+      );
 
       NodeAssert.equal(snapshot.status, "error");
       NodeAssert.equal(snapshot.installed, true);
@@ -174,7 +183,11 @@ it.layer(testLayer)("checkOpenCodeProviderStatus", (it) => {
         ],
       };
 
-      const snapshot = yield* checkOpenCodeProviderStatus(makeOpenCodeSettings(), process.cwd());
+      const snapshot = yield* checkOpenCodeProviderStatus(
+        makeOpenCodeSettings(),
+        process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
+      );
       const model = snapshot.models.find((entry) => entry.slug === "openai/gpt-5.4");
 
       NodeAssert.ok(model);
@@ -199,7 +212,11 @@ it.layer(testLayer)("checkOpenCodeProviderStatus", (it) => {
 
   it.effect("closes the local OpenCode server scope after provider refresh", () =>
     Effect.gen(function* () {
-      yield* checkOpenCodeProviderStatus(makeOpenCodeSettings(), process.cwd());
+      yield* checkOpenCodeProviderStatus(
+        makeOpenCodeSettings(),
+        process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
+      );
 
       NodeAssert.equal(runtimeMock.state.closeCalls, 1);
     }),
@@ -216,6 +233,7 @@ it.layer(testLayer)("checkOpenCodeProviderStatus with configured server URL", (i
           serverPassword: "secret-password",
         }),
         process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
       );
 
       NodeAssert.equal(snapshot.status, "error");
@@ -238,6 +256,7 @@ it.layer(testLayer)("checkOpenCodeProviderStatus with configured server URL", (i
           serverPassword: "secret-password",
         }),
         process.cwd(),
+        OPENCODE_EMPTY_CONFIG_CONTENT,
       );
 
       NodeAssert.equal(snapshot.status, "error");

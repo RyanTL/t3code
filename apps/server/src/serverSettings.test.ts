@@ -435,6 +435,8 @@ it.layer(NodeServices.layer)("server settings", (it) => {
         serverUrl: "http://127.0.0.1:4096",
         serverPassword: "secret-password",
         customModels: [],
+        enableOllama: false,
+        ollamaBaseUrl: "",
       });
     }).pipe(Effect.provide(makeServerSettingsLayer())),
   );

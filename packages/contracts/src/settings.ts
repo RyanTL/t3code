@@ -348,9 +348,29 @@ export const OpenCodeSettings = makeProviderSettingsSchema(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
+    enableOllama: Schema.Boolean.pipe(
+      Schema.withDecodingDefault(Effect.succeed(false)),
+      Schema.annotateKey({
+        title: "Local models (Ollama)",
+        description:
+          "Run local models from a running Ollama server. Installed models appear in the picker as ollama/<model>.",
+        providerSettingsForm: { control: "switch" },
+      }),
+    ),
+    ollamaBaseUrl: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Ollama URL",
+        description: "Base URL of your Ollama server. Leave blank for http://localhost:11434.",
+        providerSettingsForm: {
+          placeholder: "http://localhost:11434",
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
   },
   {
-    order: ["binaryPath", "serverUrl", "serverPassword"],
+    order: ["binaryPath", "serverUrl", "serverPassword", "enableOllama", "ollamaBaseUrl"],
   },
 );
 export type OpenCodeSettings = typeof OpenCodeSettings.Type;
@@ -499,6 +519,8 @@ const OpenCodeSettingsPatch = Schema.Struct({
   serverUrl: Schema.optionalKey(TrimmedString),
   serverPassword: Schema.optionalKey(TrimmedString),
   customModels: Schema.optionalKey(Schema.Array(Schema.String)),
+  enableOllama: Schema.optionalKey(Schema.Boolean),
+  ollamaBaseUrl: Schema.optionalKey(TrimmedString),
 });
 
 export const ServerSettingsPatch = Schema.Struct({

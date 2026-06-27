@@ -49,6 +49,7 @@ import {
   toOpenCodeQuestionAnswers,
   type OpenCodeServerConnection,
 } from "../opencodeRuntime.ts";
+import { OPENCODE_EMPTY_CONFIG_CONTENT } from "../openCodeLocalProvider.ts";
 import * as Option from "effect/Option";
 
 const PROVIDER = ProviderDriverKind.make("opencode");
@@ -103,6 +104,12 @@ export interface OpenCodeAdapterLiveOptions {
   readonly environment?: NodeJS.ProcessEnv;
   readonly nativeEventLogPath?: string;
   readonly nativeEventLogger?: EventNdjsonLogger;
+  /**
+   * Inline OpenCode config (`OPENCODE_CONFIG_CONTENT`) forwarded to spawned
+   * servers — carries the local-model (Ollama) provider when enabled. Defaults
+   * to an empty config. See {@link ../openCodeLocalProvider.ts}.
+   */
+  readonly configContent?: string;
 }
 
 const nowIso = Effect.map(DateTime.now, DateTime.formatIso);
@@ -1047,6 +1054,7 @@ export function makeOpenCodeAdapter(
               const server = yield* openCodeRuntime.connectToOpenCodeServer({
                 binaryPath,
                 serverUrl,
+                configContent: options?.configContent ?? OPENCODE_EMPTY_CONFIG_CONTENT,
                 ...(options?.environment ? { environment: options.environment } : {}),
               });
               const client = openCodeRuntime.createOpenCodeSdkClient({
